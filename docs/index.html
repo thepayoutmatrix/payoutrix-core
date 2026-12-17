@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payoutrix — Distance to Breach / Breach se doori</title>
+<style>
+  :root { --bg:#060D18; --card:#101E33; --text:#EAF2F8; --muted:#9FB3C8;
+          --safe:#00D084; --warn:#FFB020; --danger:#F6465D; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family: system-ui, sans-serif; padding:16px; }
+  main { max-width:520px; margin:0 auto; }
+  h1 { font-size:22px; margin:8px 0 4px; }
+  p.sub { color:var(--muted); margin:0 0 16px; font-size:14px; }
+  .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; }
+  label:first-child { margin-top:0; }
+  input, select { width:100%; padding:12px; border-radius:10px; border:1px solid #24344d;
+                  background:#0A1628; color:var(--text); font-size:16px; }
+  .result { font-size:15px; line-height:1.7; }
+  .big { font-size:30px; font-weight:700; }
+  .safe { color:var(--safe); } .warn { color:var(--warn); } .danger { color:var(--danger); }
+  footer { color:var(--muted); font-size:12px; line-height:1.6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Payoutrix</h1>
+  <p class="sub">Distance to breach &amp; consistency check — breach se kitni doori hai, payout kab milega. Data phone par hi rehta hai, kahin upload nahi hota.</p>
+
+  <div class="card">
+    <label>Account size ($)</label>
+    <input id="initial" type="number" inputmode="decimal" value="50000">
+    <label>Current equity ($)</label>
+    <input id="equity" type="number" inputmode="decimal" value="50400">
+    <label>Max drawdown ($)</label>
+    <input id="dd" type="number" inputmode="decimal" value="2000">
+    <label>Drawdown type</label>
+    <select id="mode">
+      <option value="static">Static</option>
+      <option value="trailing-eod" selected>Trailing (end of day)</option>
+      <option value="trailing-intraday">Trailing (intraday peak)</option>
+    </select>
+    <label>Highest balance / peak equity ($)</label>
+    <input id="peak" type="number" inputmode="decimal" value="51000">
+  </div>
+
+  <div class="card result" id="breachOut"></div>
+
+  <div class="card">
+    <label>Best day profit ($)</label>
+    <input id="bestDay" type="number" inputmode="decimal" value="35">
+    <label>Total profit ($)</label>
+    <input id="totalProfit" type="number" inputmode="decimal" value="175">
+    <label>Consistency cap (%)</label>
+    <input id="cap" type="number" inputmode="decimal" value="15">
+  </div>
+
+  <div class="card result" id="consistencyOut"></div>
+
+  <footer>Planning aid only, not financial advice. Apni firm ke current rules
+  apne account terms se hamesha verify karo. Open source:
+  <a href="https://github.com/thepayoutmatrix/payoutrix-core" style="color:var(--safe)">payoutrix-core on GitHub</a>.</footer>
+</main>
+
+<script type="module">
+import { distanceToBreach, consistencyCheck } from "../src/index.js";
+
+const $ = (id) => document.getElementById(id);
+const num = (id) => parseFloat($(id).value) || 0;
+const money = (n) => "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+
+function render() {
+  try {
+    const r = distanceToBreach({
+      initialBalance: num("initial"),
+      currentEquity: num("equity"),
+      maxDrawdown: num("dd"),
+      mode: $("mode").value,
+      peakEquity: num("peak"),
+      highestEodBalance: num("peak"),
+    });
+    const cls = r.breached ? "danger" : r.buffer < num("dd") * 0.25 ? "warn" : "safe";
+    $("breachOut").innerHTML =
+      `Breach floor: <b>${money(r.floor)}</b><br>` +
+      `Buffer bacha hai<br><span class="big ${cls}">${money(r.buffer)}</span>` +
+      (r.breached ? `<br><span class="danger">Floor touch ho gaya — account breach zone me hai.</span>` : "");
+  } catch (e) {
+    $("breachOut").textContent = "Numbers check karo: " + e.message;
+  }
+
+  try {
+    const c = consistencyCheck({
+      bestDayProfit: num("bestDay"),
+      totalProfit: num("totalProfit"),
+      capPct: num("cap"),
+    });
+    $("consistencyOut").innerHTML = c.compliant
+      ? `<span class="safe"><b>Consistency OK hai.</b></span> Best day total profit ka ${c.bestDaySharePct?.toFixed(1)}% hai.`
+      : `<span class="warn"><b>Payout consistency par atka hai.</b></span> Best day ${c.bestDaySharePct?.toFixed(1)}% hai; ` +
+        `dusre dinon me <b>${money(c.additionalProfitNeeded)}</b> aur profit chahiye.`;
+  } catch (e) {
+    $("consistencyOut").textContent = "Numbers check karo: " + e.message;
+  }
+}
+
+document.querySelectorAll("input, select").forEach((el) =>
+  el.addEventListener("input", render),
+);
+render();
+</script>
+</body>
+</html>
