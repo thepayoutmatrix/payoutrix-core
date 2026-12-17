@@ -1,0 +1,42 @@
+{
+  "author": "Prabhat Kumar",
+  "description": "Prop-firm risk math as pure functions: distance to breach, consistency, payout readiness, payout-to-bank and buffer-capped position sizing.",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "data",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "prop-firm",
+    "funded-trader",
+    "drawdown",
+    "consistency-rule",
+    "position-sizing",
+    "risk-management",
+    "payout"
+  ],
+  "license": "MIT",
+  "main": "src/index.js",
+  "name": "payoutrix-core",
+  "scripts": {
+    "example": "node examples/basic.mjs",
+    "test": "node --test"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thepayoutmatrix/payoutrix-core.git"
+  },
+  "homepage": "https://github.com/thepayoutmatrix/payoutrix-core#readme",
+  "bugs": {
+    "url": "https://github.com/thepayoutmatrix/payoutrix-core/issues"
+  }
+}
